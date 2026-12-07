@@ -921,6 +921,13 @@
     (function () {
       var root = document.querySelector('.books');
       var track = root.querySelector('.books-track');
+      // Shuffle the covers so each visit shows them in a random order
+      var covers = Array.prototype.slice.call(track.children);
+      for (var j = covers.length - 1; j > 0; j--) {
+        var r = Math.floor(Math.random() * (j + 1));
+        var tmp = covers[j]; covers[j] = covers[r]; covers[r] = tmp;
+      }
+      covers.forEach(function (img) { track.appendChild(img); });
       // Duplicate the covers so the row never shows a gap while looping
       Array.prototype.slice.call(track.children).forEach(function (img) {
         var copy = img.cloneNode(true);
