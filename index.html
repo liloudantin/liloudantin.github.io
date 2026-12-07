@@ -281,6 +281,9 @@
     .logos.side-logos.row-1 { grid-row: 1; grid-column: 1 / -1; }
     .logos.side-logos.row-2 { grid-row: 2; grid-column: 1 / -1; }
     .logos img.flat { height: 34px; }
+    .logos.side-logos.left { left: auto; right: calc(100% + 24px); align-items: flex-end; }
+    .logos.side-logos.left img { object-position: right center; }
+    .logos.side-logos.left img.cover { object-position: center; }
     .logos.side-logos.icons { flex-direction: row; flex-wrap: wrap; width: 112px; gap: 12px; }
     .logos.side-logos.icons img { width: 48px; height: 48px; object-position: center; border-radius: 8px; }
     @media (prefers-color-scheme: dark) {
@@ -293,6 +296,9 @@
       }
       .logos.side-logos img { object-position: center; }
       .logos.side-logos.row-1, .logos.side-logos.row-2 { grid-row: auto; grid-column: auto; }
+      /* No room beside the cards: logos go below, in their own column */
+      .logos.side-logos.left { grid-column: 1; justify-content: flex-start; }
+      .logos.side-logos.right { grid-column: 2; }
     }
 
     .progress {
@@ -346,6 +352,10 @@
       .books { gap: 6px; }
       .books-track { gap: 18px; }
       .books-track img { height: 180px; }
+    }
+
+    @media (max-width: 600px) {
+      .logos.side-logos.left, .logos.side-logos.right { grid-column: 1; }
     }
 
     footer {
@@ -810,12 +820,15 @@
           <span>Reading: science fiction and fantasy</span>
           <span>Organisation of trips and missions</span>
         </div>
-        <!-- row-1 / row-2: logos start level with that row of cards -->
-        <div class="logos side-logos row-1">
+        <!-- row-1 / row-2: logos start level with that row of cards;
+             left / right: side of the cards they belong to -->
+        <div class="logos side-logos row-1 left">
           <img class="cover flat" src="logos/inaturalist.png" alt="iNaturalist" title="iNaturalist">
         </div>
-        <div class="logos side-logos row-2">
+        <div class="logos side-logos row-2 left">
           <img src="logos/FFESSM.webp" alt="FFESSM" title="FFESSM">
+        </div>
+        <div class="logos side-logos row-2 right">
           <img src="logos/F%C3%A9d%C3%A9ration_fran%C3%A7aise_de_Volley.svg" alt="Fédération française de volley" title="Fédération française de volley">
           <img class="cover" src="logos/ffe.webp" alt="Fédération française d'équitation" title="Fédération française d'équitation">
         </div>
@@ -823,8 +836,8 @@
 
       <!-- Book scroller: add one <img src="books/..." alt="title" width="..." height="..."> per cover
            (width/height = size of the image file in pixels). -->
-      <h3 class="books-title">Marine biology books I have read</h3>
-      <div class="books" aria-roledescription="carousel" aria-label="Marine biology books I have read">
+      <h3 class="books-title">My marine content recommendations</h3>
+      <div class="books" aria-roledescription="carousel" aria-label="My marine content recommendations">
         <button class="prev" type="button" aria-label="Previous book">&#8249;</button>
         <div class="books-view">
           <div class="books-track">
