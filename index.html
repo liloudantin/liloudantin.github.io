@@ -331,6 +331,23 @@
       .progress a span { display: none; }
     }
 
+    /* Book covers scroller */
+    .books-title { font-size: 1.05rem; font-weight: 600; margin: 36px 0 16px; text-align: center; }
+    .books { display: flex; align-items: center; gap: 12px; }
+    .books-view { flex: 1; min-width: 0; overflow: hidden; }
+    .books-track { display: flex; align-items: center; gap: 28px; }
+    .books-track img { display: block; flex: none; height: 240px; width: auto; }
+    .books button {
+      flex: none; border: 0; background: none; cursor: pointer; padding: 4px;
+      color: var(--muted); font-size: 2.4rem; line-height: 1; transition: color .2s;
+    }
+    .books button:hover { color: var(--accent); }
+    @media (max-width: 600px) {
+      .books { gap: 6px; }
+      .books-track { gap: 18px; }
+      .books-track img { height: 180px; }
+    }
+
     footer {
       text-align: center; color: var(--muted); font-size: 0.85rem;
       padding: 24px 16px 40px; border-top: 1px solid var(--line);
@@ -803,6 +820,23 @@
           <img class="cover" src="logos/ffe.webp" alt="Fédération française d'équitation" title="Fédération française d'équitation">
         </div>
       </div>
+
+      <!-- Book scroller: add one <img src="books/..." alt="title" width="..." height="..."> per cover
+           (width/height = size of the image file in pixels). -->
+      <h3 class="books-title">Marine biology books I have read</h3>
+      <div class="books" aria-roledescription="carousel" aria-label="Marine biology books I have read">
+        <button class="prev" type="button" aria-label="Previous book">&#8249;</button>
+        <div class="books-view">
+          <div class="books-track">
+            <img src="books/dessine_moi_un_cachalot.png" width="800" height="1493" alt="S'il te plaît, dessine-moi un cachalot — Pome Bernos &amp; François Sarano" title="S'il te plaît, dessine-moi un cachalot — Pome Bernos &amp; François Sarano">
+            <img src="books/handbook_whales_dolphins_porpoises.png" width="246" height="361" alt="Handbook of Whales, Dolphins and Porpoises — Mark Carwardine" title="Handbook of Whales, Dolphins and Porpoises — Mark Carwardine">
+            <img src="books/faune_flore_lareunion.png" width="396" height="650" alt="La Réunion : faune et flore sous-marines" title="La Réunion : faune et flore sous-marines">
+            <img src="books/shark_illustarted_biography.png" width="379" height="527" alt="Shark: The Illustrated Biography — Daniel C. Abel &amp; Sophie A. Maycock" title="Shark: The Illustrated Biography — Daniel C. Abel &amp; Sophie A. Maycock">
+            <img src="books/poisson_caldeonie.png" width="220" height="280" alt="Guide des poissons de Nouvelle-Calédonie — Pierre Laboute &amp; René Grandperrin" title="Guide des poissons de Nouvelle-Calédonie — Pierre Laboute &amp; René Grandperrin">
+          </div>
+        </div>
+        <button class="next" type="button" aria-label="Next book">&#8250;</button>
+      </div>
     </section>
   </main>
 
@@ -866,6 +900,60 @@
       root.addEventListener('mouseenter', function () { hovered = true; stop(); });
       root.addEventListener('mouseleave', function () { hovered = false; start(); });
       show(0);
+      start();
+    })();
+
+    // Book covers scroller: endless loop, one book at a time
+    (function () {
+      var root = document.querySelector('.books');
+      var track = root.querySelector('.books-track');
+      // Duplicate the covers so the row never shows a gap while looping
+      Array.prototype.slice.call(track.children).forEach(function (img) {
+        var copy = img.cloneNode(true);
+        copy.alt = '';
+        copy.setAttribute('aria-hidden', 'true');
+        track.appendChild(copy);
+      });
+      var DELAY = 2500, SLIDE = 500;
+      var timer = null, hovered = false, moving = false;
+
+      function step() {
+        return track.firstElementChild.getBoundingClientRect().width + parseFloat(getComputedStyle(track).columnGap);
+      }
+      function place(x, animate) {
+        track.style.transition = animate ? 'transform ' + SLIDE + 'ms ease' : 'none';
+        track.style.transform = 'translateX(' + x + 'px)';
+      }
+      function next() {
+        if (moving) return;
+        moving = true;
+        place(-step(), true);
+        setTimeout(function () {
+          track.appendChild(track.firstElementChild);
+          place(0, false);
+          moving = false;
+        }, SLIDE);
+      }
+      function prev() {
+        if (moving) return;
+        moving = true;
+        track.insertBefore(track.lastElementChild, track.firstElementChild);
+        place(-step(), false);
+        track.offsetWidth; // apply the start position before animating
+        place(0, true);
+        setTimeout(function () { moving = false; }, SLIDE);
+      }
+      function stop() {
+        if (timer) { clearInterval(timer); timer = null; }
+      }
+      function start() {
+        stop();
+        if (!hovered) timer = setInterval(next, DELAY);
+      }
+      root.querySelector('.prev').addEventListener('click', function () { prev(); start(); });
+      root.querySelector('.next').addEventListener('click', function () { next(); start(); });
+      root.addEventListener('mouseenter', function () { hovered = true; stop(); });
+      root.addEventListener('mouseleave', function () { hovered = false; start(); });
       start();
     })();
 
